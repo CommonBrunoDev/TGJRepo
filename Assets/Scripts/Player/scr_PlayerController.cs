@@ -8,7 +8,8 @@ public class scr_PlayerController : Singleton<scr_PlayerController>
     //Movement
     [SerializeField] private float speed;
     [SerializeField] private float sprintModifier;
-    private int direction = 0; //0 = Not walking \ 1-4 = Directions clockwise starting from left
+    private Vector2 direction;
+    private bool moving = false;
     
     //Camera
     [SerializeField] private GameObject _cam;
@@ -71,22 +72,27 @@ public class scr_PlayerController : Singleton<scr_PlayerController>
         {
             var faceDirection = (input.z * _cam.transform.forward + input.x * _cam.transform.right).normalized;
             Vector3 moveDirection = new Vector3(faceDirection.x, -2f, faceDirection.z);
-            _controller.Move(moveDirection * (speed * Time.deltaTime));
-            Debug.Log(input);
-            if (input.z >= 0.9) {direction = 2;}
-            else if (input.z <= -0.9) {direction = 4;}
-            else if (input.x >= 0.9) {direction = 1;}
-            else if (input.x <= -0.9) {direction = 3;}
+            if (Physics.Raycast(transform.position + moveDirection * (speed * Time.deltaTime), Vector3.down,
+                    out RaycastHit hit, 10, LayerMask.GetMask("Ground")))
+            {
+                _controller.Move(moveDirection * (speed * Time.deltaTime));
+                direction = new Vector2(input.x, input.z);
+                moving = true;
+            }
+            else
+            {
+                moving = false;
+                scr_player_interface.Instance.grassTimer = 2f;
+            }
         }
-        else
-        { direction = 0; }
-
+        else { moving = false; }
     }
 
     private void PlayMusic()
     {
         if (_animator.GetCurrentAnimatorClipInfo(0)[0].clip.name == "MusicBox_Play")
         {
+            Debug.Log("Playing!!");
             var tNote = -1;
             if (Keyboard.current.digit1Key.wasPressedThisFrame) {tNote = 0;}
             if (Keyboard.current.digit1Key.wasPressedThisFrame) {tNote = 1;}
@@ -118,14 +124,16 @@ public class scr_PlayerController : Singleton<scr_PlayerController>
     {
         if (isPlayingMusic)
         {
-            direction = 0;
+            direction = Vector2.zero;
             _animator.SetBool("IsPlayingMusic", true);
             _animator.SetTrigger("PlayMusic");
         }
         else
         {
             _animator.SetBool("IsPlayingMusic", false);
-            _animator.SetInteger("MoveDirection", direction);
+            _animator.SetFloat("DirX", direction.x);
+            _animator.SetFloat("DirY", direction.y);
+            _animator.SetBool("IsMoving", moving);
         }
     }
 }

@@ -8,6 +8,10 @@ public class scr_MusicZone : MonoBehaviour
     [SerializeField] private int[] code = new int[5];
     [SerializeField] public AudioClip music;
     [SerializeField] public AudioClip codeMusic;
+     
+    [SerializeField] private Collectible zoneCollectible;
+    [SerializeField] private Sprite zoneScene;
+    
     private bool playerIn = false;
     public bool active = false;
 

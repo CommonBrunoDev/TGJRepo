@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class scr_GameManager : Singleton<scr_GameManager>
@@ -24,5 +25,10 @@ public class scr_GameManager : Singleton<scr_GameManager>
         scr_MusicManager.Instance.PlayMusic(_musicZones[stageNum].music);
         _musicZones[stageNum].active = true;
         _musicZones[stageNum].HintMusic();
+    }
+    
+    public IEnumerator SceneCoroutine()
+    {
+        yield return new WaitForEndOfFrame();
     }
 }
